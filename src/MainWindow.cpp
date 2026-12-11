@@ -30,7 +30,6 @@ MainWindow::MainWindow(QWidget *parent)
     ui->splitter->setStretchFactor(1, 1);
     ui->plainTextEdit->viewport()->setMouseTracking(true);
     ui->plainTextEdit->viewport()->installEventFilter(this);
-    addMessage("SUCCESS", "工作空间初始化完成");
 
     statusBar()->showMessage("就绪");
 }
