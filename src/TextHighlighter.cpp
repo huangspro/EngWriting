@@ -1,27 +1,36 @@
 #include "TextHighlighter.h"
 
-TextHighlighter::TextHighlighter(QPlainTextEdit *edit)
-    : m_edit(edit) {
+TextHighlighter::TextHighlighter() {
 }
 
-// 根据行号、列号获取文本范围
-QTextCursor TextHighlighter::getCursor(int line, int column, int length) {
-    QTextBlock block = m_edit->document()->findBlockByNumber(line - 1);
-
-    if (!block.isValid())
+// 根据全文 index 获取文本范围
+QTextCursor TextHighlighter::getCursor(QPlainTextEdit *edit, int index, int length) {
+    if (!edit || index < 0 || length <= 0)
         return QTextCursor();
 
-    QTextCursor cursor(block);
-    cursor.movePosition(QTextCursor::Right, QTextCursor::MoveAnchor, column - 1);
-    cursor.movePosition(QTextCursor::Right, QTextCursor::KeepAnchor, length);
+    QTextDocument *document = edit->document();
+
+    int documentLength = document->characterCount() - 1;
+
+    if (index >= documentLength)
+        return QTextCursor();
+
+    // 防止超出文本范围
+    length = qMin(length, documentLength - index);
+
+    QTextCursor cursor(document);
+    cursor.setPosition(index);
+    cursor.setPosition(index + length, QTextCursor::KeepAnchor);
 
     return cursor;
 }
 
 // 普通下划线
-void TextHighlighter::setUnderline(int line, int column, int length,
-                                   const QColor &color) {
-    QTextCursor cursor = getCursor(line, column, length);
+void TextHighlighter::setUnderline(QPlainTextEdit *edit, int index, int length, const QColor &color) {
+    QTextCursor cursor = getCursor(edit, index, length);
+
+    if (cursor.isNull() || !cursor.hasSelection())
+        return;
 
     QTextCharFormat format;
     format.setUnderlineStyle(QTextCharFormat::SingleUnderline);
@@ -31,9 +40,11 @@ void TextHighlighter::setUnderline(int line, int column, int length,
 }
 
 // 波浪线
-void TextHighlighter::setWaveUnderline(int line, int column, int length,
-                                       const QColor &color) {
-    QTextCursor cursor = getCursor(line, column, length);
+void TextHighlighter::setWaveUnderline(QPlainTextEdit *edit, int index, int length, const QColor &color) {
+    QTextCursor cursor = getCursor(edit, index, length);
+
+    if (cursor.isNull() || !cursor.hasSelection())
+        return;
 
     QTextCharFormat format;
     format.setUnderlineStyle(QTextCharFormat::WaveUnderline);
@@ -43,20 +54,23 @@ void TextHighlighter::setWaveUnderline(int line, int column, int length,
 }
 
 // 背景高亮
-void TextHighlighter::setHighlight(int line, int column, int length,
-                                   const QColor &color) {
-    QTextCursor cursor = getCursor(line, column, length);
+void TextHighlighter::setHighlight(QPlainTextEdit *edit, int index, int length, const QColor &color) {
+    QTextCursor cursor = getCursor(edit, index, length);
+
+    if (cursor.isNull() || !cursor.hasSelection())
+        return;
 
     QTextCharFormat format;
     format.setBackground(color);
 
     cursor.mergeCharFormat(format);
-} // 字体颜色高亮
-void TextHighlighter::setTextColor(int line, int column, int length,
-                                   const QColor &color) {
-    QTextCursor cursor = getCursor(line, column, length);
+}
 
-    if (cursor.isNull())
+// 字体颜色高亮
+void TextHighlighter::setTextColor(QPlainTextEdit *edit, int index, int length, const QColor &color) {
+    QTextCursor cursor = getCursor(edit, index, length);
+
+    if (cursor.isNull() || !cursor.hasSelection())
         return;
 
     QTextCharFormat format;

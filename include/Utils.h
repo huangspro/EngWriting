@@ -12,7 +12,7 @@ class Utils {
 public:
     static std::vector<Sentence> getSentencesFromText(const std::string &text);
 
-    QPair<int, int> findSentence(QTextBlock block, int position);
+    QPair<int, int> findSentence(const QString &text, int index);
 };
 
 

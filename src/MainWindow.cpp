@@ -1,9 +1,11 @@
 #include "MainWindow.h"
+
+#include <iostream>
+
 #include "ui_MainWindow.h"
 
 #include <QFileDialog>
 #include <QMessageBox>
-#include <QJsonDocument>
 #include <QJsonObject>
 #include <QJsonArray>
 #include <QDateTime>
@@ -23,7 +25,8 @@ MainWindow::MainWindow(QWidget *parent)
     ui->splitter->setSizes({800, 400});
     ui->splitter->setStretchFactor(0, 2);
     ui->splitter->setStretchFactor(1, 1);
-
+    ui->plainTextEdit->viewport()->setMouseTracking(true);
+    ui->plainTextEdit->viewport()->installEventFilter(this);
     addMessage("SUCCESS", "工作空间初始化完成");
 
     statusBar()->showMessage("就绪");
@@ -143,16 +146,11 @@ void MainWindow::setupStyle() {
 }
 
 // 添加消息
-void MainWindow::addMessage(const QString &type,
-                            const QString &message) {
+void MainWindow::addMessage(const QString &type, const QString &message) {
     QString color = "#60a5fa";
-
-    if (type == "SUCCESS")
-        color = "#34d399";
-    else if (type == "WARNING")
-        color = "#fbbf24";
-    else if (type == "ERROR")
-        color = "#f87171";
+    if (type == "SUCCESS") color = "#34d399";
+    else if (type == "WARNING") color = "#fbbf24";
+    else if (type == "ERROR") color = "#f87171";
 
     QString html = QString(
                 "<div style='margin-bottom:10px;"
@@ -182,9 +180,7 @@ void MainWindow::clearMessages() {
 // 折叠 / 展开消息面板
 void MainWindow::toggleMessagePanel() {
     panelVisible = !panelVisible;
-
     ui->messagePanel->setVisible(panelVisible);
-
     togglePanelAction->setText(
         panelVisible ? "折叠消息" : "展开消息"
     );
@@ -192,97 +188,10 @@ void MainWindow::toggleMessagePanel() {
 
 // 保存进度
 void MainWindow::saveProgress() {
-    QString path = QFileDialog::getSaveFileName(
-        this,
-        "保存工作进度",
-        currentFile.isEmpty() ? "workspace.json" : currentFile,
-        "JSON Files (*.json)"
-    );
-
-    if (path.isEmpty())
-        return;
-
-    QJsonObject root;
-
-    root["text"] = ui->plainTextEdit->toPlainText();
-    root["panelVisible"] = panelVisible;
-    root["messages"] = ui->messageBrowser->toHtml();
-    root["saveTime"] = QDateTime::currentDateTime().toString(Qt::ISODate);
-
-    QJsonArray sizes;
-    for (int size: ui->splitter->sizes())
-        sizes.append(size);
-
-    root["splitterSizes"] = sizes;
-
-    QFile file(path);
-
-    if (!file.open(QIODevice::WriteOnly)) {
-        QMessageBox::warning(this, "错误", "无法保存文件");
-        return;
-    }
-
-    file.write(QJsonDocument(root).toJson(QJsonDocument::Indented));
-    file.close();
-
-    currentFile = path;
-
-    statusBar()->showMessage("进度保存成功：" + path, 4000);
-    addMessage("SUCCESS", "工作进度保存成功");
 }
 
 // 加载进度
 void MainWindow::loadProgress() {
-    QString path = QFileDialog::getOpenFileName(
-        this,
-        "加载工作进度",
-        QString(),
-        "JSON Files (*.json)"
-    );
-
-    if (path.isEmpty())
-        return;
-
-    QFile file(path);
-
-    if (!file.open(QIODevice::ReadOnly)) {
-        QMessageBox::warning(this, "错误", "无法打开文件");
-        return;
-    }
-
-    QJsonDocument doc = QJsonDocument::fromJson(file.readAll());
-    file.close();
-
-    if (!doc.isObject()) {
-        QMessageBox::warning(this, "错误", "JSON 文件格式错误");
-        return;
-    }
-
-    QJsonObject root = doc.object();
-
-    ui->plainTextEdit->setPlainText(root["text"].toString());
-
-    QJsonArray sizes = root["splitterSizes"].toArray();
-
-    if (sizes.size() == 2) {
-        ui->splitter->setSizes({
-            sizes[0].toInt(),
-            sizes[1].toInt()
-        });
-    }
-
-    panelVisible = root["panelVisible"].toBool(true);
-    ui->messagePanel->setVisible(panelVisible);
-
-    togglePanelAction->setText(
-        panelVisible ? "折叠消息" : "展开消息"
-    );
-
-    ui->messageBrowser->setHtml(root["messages"].toString());
-
-    currentFile = path;
-
-    statusBar()->showMessage("进度加载成功：" + path, 4000);
 }
 
 // 关闭窗口
@@ -306,4 +215,17 @@ void MainWindow::closeEvent(QCloseEvent *event) {
     }
 
     event->accept();
+}
+
+bool MainWindow::eventFilter(QObject *obj, QEvent *event) {
+    if (obj == ui->plainTextEdit->viewport()) {
+        if (event->type() == QEvent::MouseMove) {
+            QMouseEvent *mouseEvent = static_cast<QMouseEvent *>(event);
+            QTextCursor cursor = ui->plainTextEdit->cursorForPosition(mouseEvent->pos());
+            int charIndex = cursor.position();
+            std::cout<<charIndex<<std::endl;
+        }
+    }
+
+    return QMainWindow::eventFilter(obj, event);
 }

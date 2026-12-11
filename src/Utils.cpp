@@ -20,40 +20,34 @@ std::vector<Sentence> Utils::getSentencesFromText(const std::string &text) {
     return result;
 }
 
-QPair<int, int> Utils::findSentence(QTextBlock block, int position) {
-    QString text = block.text();
-
-    if (position < 0 || position >= text.length())
-        return {-1, 0};
-
+QPair<int, int> Utils::findSentence(const QString &text, int index) {
+    if (index < 0 || index >= text.length())
+        return {-1, -1};
+    auto isSentenceEnd = [](QChar ch) {
+        return ch == '.' || ch == '!' || ch == '?' ||
+               ch == QChar(0x3002) || // 。
+               ch == QChar(0xFF01) || // ！
+               ch == QChar(0xFF1F); // ？
+    };
     int start = 0;
     int end = text.length();
-
-    for (int i = position - 1; i >= 0; --i) {
-        if (text[i] == '.' || text[i] == '!' || text[i] == '?' ||
-            text[i] == QChar(0x3002) ||
-            text[i] == QChar(0xFF01) ||
-            text[i] == QChar(0xFF1F)) {
+    // 向前查找句子起始位置
+    for (int i = index - 1; i >= 0; --i) {
+        if (isSentenceEnd(text[i])) {
             start = i + 1;
             break;
         }
     }
-
-    for (int i = position; i < text.length(); ++i) {
-        if (text[i] == '.' || text[i] == '!' || text[i] == '?' ||
-            text[i] == QChar(0x3002) ||
-            text[i] == QChar(0xFF01) ||
-            text[i] == QChar(0xFF1F)) {
+    // 向后查找句子结束位置
+    for (int i = index; i < text.length(); ++i) {
+        if (isSentenceEnd(text[i])) {
             end = i + 1;
             break;
         }
     }
-
-    while (start < end && text[start].isSpace())
-        ++start;
-
-    while (end > start && text[end - 1].isSpace())
-        --end;
-
-    return {start, end - start};
+    // 去除句子开头的空白
+    while (start < end && text[start].isSpace()) ++start;
+    // 去除句子末尾的空白
+    while (end > start && text[end - 1].isSpace()) --end;
+    return {start, end};
 }
