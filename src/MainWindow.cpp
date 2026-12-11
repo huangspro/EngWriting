@@ -14,6 +14,9 @@
 #include <QStatusBar>
 #include <QFile>
 
+#include "TextHighlighter.h"
+#include "Utils.h"
+
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent),
       ui(new Ui::MainWindow) {
@@ -218,12 +221,11 @@ void MainWindow::closeEvent(QCloseEvent *event) {
 }
 
 bool MainWindow::eventFilter(QObject *obj, QEvent *event) {
-    if (obj == ui->plainTextEdit->viewport()) {
+    if (obj == getPlainTextEdit()->viewport()) {
         if (event->type() == QEvent::MouseMove) {
             QMouseEvent *mouseEvent = static_cast<QMouseEvent *>(event);
-            QTextCursor cursor = ui->plainTextEdit->cursorForPosition(mouseEvent->pos());
+            QTextCursor cursor = getPlainTextEdit()->cursorForPosition(mouseEvent->pos());
             int charIndex = cursor.position();
-            std::cout<<charIndex<<std::endl;
         }
     }
 
