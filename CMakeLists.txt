@@ -28,7 +28,9 @@ file(GLOB SOURCES
 file(GLOB HEADERS
         "${CMAKE_CURRENT_SOURCE_DIR}/include/*.h"
 )
-
+set(CMAKE_AUTOUIC_SEARCH_PATHS
+        ${CMAKE_CURRENT_SOURCE_DIR}/ui
+)
 # 创建 Qt 可执行程序
 qt_add_executable(EngWriting
         ${SOURCES}
