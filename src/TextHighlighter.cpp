@@ -97,10 +97,12 @@ void TextHighlighter::clearFormatting(QPlainTextEdit *edit, int startIndex, int 
 
     QTextCharFormat format;
 
-    format.clearProperty(QTextFormat::TextUnderlineStyle);
-    format.clearProperty(QTextFormat::TextUnderlineColor);
-    format.clearProperty(QTextFormat::BackgroundBrush);
-    format.clearProperty(QTextFormat::ForegroundBrush);
+    // clearProperty() 只是从格式对象里删掉属性，合并时不会影响目标文本，
+    // 必须显式写回默认值才能真正清除已有格式
+    format.setUnderlineStyle(QTextCharFormat::NoUnderline);
+    format.setUnderlineColor(QColor());
+    format.setBackground(QBrush(Qt::NoBrush));
+    format.setForeground(QBrush(Qt::NoBrush));
 
     cursor.mergeCharFormat(format);
 }

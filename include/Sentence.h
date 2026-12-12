@@ -4,6 +4,7 @@
 
 #include <future>
 #include <string>
+#include <vector>
 
 #include <nlohmann/json.hpp>
 #include <LLMClient.h>
@@ -106,6 +107,14 @@ public:
      */
     json improvementSuggestions = json::object();
 
+    /*
+     * 是否已经完成分析。
+     *
+     * 句子内容不变时直接复用缓存结果，避免重复请求 LLM；
+     * 内容一旦变化就会生成新的 Sentence 对象并重新分析。
+     */
+    bool analyzed = false;
+
     // Creates an empty sentence.
     Sentence() = default;
 
@@ -127,28 +136,45 @@ public:
     /**
      * Analyzes the sentence across all six writing dimensions.
      *
+     * The six dimensions are independent tasks, so the requests are
+     * dispatched in parallel instead of one after another; the whole
+     * analysis costs roughly the slowest single request.
+     *
      * The analysis results are stored in the corresponding JSON members.
+     * Failed requests are logged and leave an empty JSON object behind.
+     * This function performs blocking network I/O and must therefore be
+     * called from a worker thread, never from the GUI thread.
+     *
+     * @param llm Client used to send the requests.
+     * @param checkAcademic Whether the academic expression dimension is
+     *                      analyzed. When disabled the request is skipped
+     *                      entirely to save quota.
      */
-    void getAnalysis(LLMClient& llm);
+    void getAnalysis(LLMClient& llm, bool checkAcademic = true);
 
     /**
      * Runs sentence analysis asynchronously.
      *
      * Returns a future that can be used to wait for completion
      * and retrieve any exceptions thrown by the analysis task.
+     *
+     * The caller must keep both the sentence and the client alive
+     * until the returned future is ready.
      */
-    std::future<void> getAnalysisAsync(LLMClient& llm);
+    std::future<void> getAnalysisAsync(LLMClient& llm, bool checkAcademic = true);
 
     /**
      * Parses an LLM response into a JSON object.
      *
-     * Returns an empty JSON object if parsing fails.
+     * Models occasionally wrap the answer in a Markdown code block or add
+     * a short explanation around it, so the outermost object is extracted
+     * before giving up. Returns an empty JSON object if parsing fails.
      */
     json parseJson(const std::string& response);
 
-    bool operator==(const Sentence& b);
+    bool operator==(const Sentence& b) const;
 
-    bool inVector(std::vector<Sentence> &sentences);
+    bool inVector(const std::vector<Sentence> &sentences) const;
 };
 
 #endif  // ENGWRITING_SENTENCE_H

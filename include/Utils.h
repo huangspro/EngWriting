@@ -1,13 +1,11 @@
 #ifndef ENGWRITING_UTILS_H
 #define ENGWRITING_UTILS_H
-#include <qcontainerfwd.h>
+#include <QPair>
+#include <QString>
 #include <vector>
 
-#include "MainWindow.h"
 #include "Sentence.h"
 #include "ui_MainWindow.h"
-
-class QTextBlock;
 
 class Utils {
 public:
@@ -15,13 +13,10 @@ public:
 
     static QPair<int, int> findSentence(const QString &text, int index);
 
-    static void applyTheme();
+    static void applyTheme(bool darkTheme = true);
 
-    static void addMessage(Ui::MainWindow *ui, const QString &type, const QString &message);
-
-    void clearMessages();
-
-    void toggleMessagePanel();
+    static void addMessage(Ui::MainWindow *ui, const QString &type, const QString &message,
+                           bool darkTheme = true);
 };
 
 

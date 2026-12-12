@@ -4,11 +4,11 @@
 
 int main(int argc, char *argv[]) {
     QApplication app(argc, argv);
-    LLMClient ollama(
+    LLMClient deepseek(
         LLMClient::Provider::Ollama,
-        "qwen3:4b"
+        "gemma3:4b"
     );
-    MainWindow mw(nullptr, ollama);
+    MainWindow mw(nullptr, deepseek);
     mw.show();
     return app.exec();
 }
