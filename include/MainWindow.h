@@ -5,6 +5,8 @@
 #include <QAction>
 #include <QPlainTextEdit>
 
+#include "Sentence.h"
+
 QT_BEGIN_NAMESPACE
 namespace Ui {
     class MainWindow;
@@ -16,11 +18,11 @@ class MainWindow : public QMainWindow {
     Q_OBJECT
 
 public:
-    explicit MainWindow(QWidget *parent = nullptr);
 
-    ~MainWindow();
+    MainWindow(QWidget *parent, LLMClient &llm);
 
-    // 获取文本编辑器指针
+    ~MainWindow() override;
+
     QPlainTextEdit *getPlainTextEdit() const;
 
 protected:
@@ -28,8 +30,13 @@ protected:
 
     bool eventFilter(QObject *obj, QEvent *event) override;
 
-private:
+private slots:
+    void onTextChanged();
+
+public:
     Ui::MainWindow *ui;
+    std::vector<Sentence> sentences;
+    LLMClient llm;
 
     QAction *saveAction;
     QAction *loadAction;
@@ -41,14 +48,11 @@ private:
 
     void setupToolbar();
 
-    void setupStyle();
-
     void saveProgress();
 
     void loadProgress();
 
-    void addMessage(const QString &type,
-                    const QString &message);
+    void addMessage(const QString &type, const QString &message);
 
     void clearMessages();
 

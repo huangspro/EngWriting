@@ -4,9 +4,11 @@
 
 int main(int argc, char *argv[]) {
     QApplication app(argc, argv);
-
-    MainWindow mw;
+    LLMClient ollama(
+        LLMClient::Provider::Ollama,
+        "qwen3:4b"
+    );
+    MainWindow mw(nullptr, ollama);
     mw.show();
     return app.exec();
 }
-

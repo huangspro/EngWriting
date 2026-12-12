@@ -3,6 +3,7 @@
 #include "prompt.h"
 
 void Sentence::getAnalysis(LLMClient &llm) {
+    std::cout << "getting analysis ..." << std::endl;
     std::string basePrompt =
             Prompt::ROLE_SENIOR_HIGH_SCHOOL_TEACHER + "\n" +
             getContent() + "\n";
@@ -28,4 +29,14 @@ std::future<void> Sentence::getAnalysisAsync(LLMClient &llm) {
     return std::async(std::launch::async, [this, &llm]() {
         getAnalysis(llm);
     });
+}
+
+
+bool Sentence::operator==(const Sentence &b) {
+    return this->content == b.content;
+}
+
+bool Sentence::inVector(std::vector<Sentence> &sentences) {
+    for (auto i: sentences) if (i == *this)return true;
+    return false;
 }

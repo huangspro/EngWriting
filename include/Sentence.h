@@ -145,6 +145,10 @@ public:
      * Returns an empty JSON object if parsing fails.
      */
     json parseJson(const std::string& response);
+
+    bool operator==(const Sentence& b);
+
+    bool inVector(std::vector<Sentence> &sentences);
 };
 
 #endif  // ENGWRITING_SENTENCE_H
