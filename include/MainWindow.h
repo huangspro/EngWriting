@@ -3,9 +3,7 @@
 
 #include <QMainWindow>
 #include <QAction>
-#include <QColor>
 #include <QPlainTextEdit>
-#include <QPoint>
 #include <QThreadPool>
 #include <QTimer>
 
@@ -26,7 +24,6 @@ class MainWindow : public QMainWindow {
     Q_OBJECT
 
 public:
-
     MainWindow(QWidget *parent, LLMClient &llm);
 
     ~MainWindow() override;
